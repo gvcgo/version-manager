@@ -355,11 +355,12 @@ truth; vmr does not bundle plugins.
 
 Key bindings include:
 
-- HTML: `vmrGetResponse/vmrInitSelection/vmrFind/vmrEq/vmrAttr/vmrText/vmrEach`
+- HTTP: `vmrGetResponse/vmrGetResponseEx`
+- HTML: `vmrInitSelection/vmrFind/vmrEq/vmrAttr/vmrText/vmrEach`
 - JSON: `vmrInitGJson/vmrGetString/vmrGetInt/vmrGetByKey/vmrMapEach/vmrSliceEach`
 - GitHub: `vmrGetGithubRelease`
 - Installer config: `ic = vmrNewInstallerConfig()` and related bindings
-- Utilities: `vmrGetOsArch/vmrTrimSpace/vmrSprintf/vmrUnarchive/...`
+- Utilities: `vmrGetOsArch/vmrTrimSpace/vmrSprintf/vmrPrint/vmrUnarchive/...`
 
 The plugins currently shipped in `vmr_plugins` include go, lua, coursier, rustup, and miniconda.
 

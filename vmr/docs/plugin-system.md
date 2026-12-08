@@ -79,12 +79,14 @@ local C = dofile(__vmr_plugin_dir .. "/_vmr_common.lua")
 | `C.installer(cfg)` | build `ic` from flag files, binary dirs, envs, rename |
 | `C.match(value, rules)` | `contains`/`prefix`/`suffix` asset filtering |
 | `C.lookup(value, pairs)` | ordered pattern → value mapping |
+| `C.fetch(url, timeout, headers)` | HTTP GET returning `body, status`; falls back to `vmrGetResponse` on older hosts |
+| `C.log(format, ...)` | formatted debug output to stderr; falls back to `string.format` + `io.stderr` on older hosts |
 | `C.merge(a, b)` | merge two version lists |
 
 For unusual sources a plugin can use the raw bindings directly:
-`vmrGetResponse`, `vmrInitSelection`, `vmrFind/Eq/Attr/Text/Each`,
+`vmrGetResponse`/`vmrGetResponseEx`, `vmrInitSelection`, `vmrFind/Eq/Attr/Text/Each`,
 `vmrInitGJson`, `vmrGetString/GetInt/GetByKey/MapEach/SliceEach/GetByIndex`,
-`vmrSprintf`, `vmrUrlJoin`, `vmrPathJoin`, `vmrUnarchive`, etc.
+`vmrSprintf`, `vmrPrint`, `vmrUrlJoin`, `vmrPathJoin`, `vmrUnarchive`, etc.
 
 Custom GitHub-API crawlers can read `vmrGetGithubToken()`; VMR uses the configured
 `GithubToken`, else `VMR_GITHUB_TOKEN`/`GITHUB_TOKEN`, else anonymous access (no credential is

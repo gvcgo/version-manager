@@ -273,14 +273,33 @@ GET a URL. `timeout` is in seconds (default `180` when omitted or `<= 0`). `head
 optional table of string keys to string values.
 
 Returns an opaque userdata holding the response body. Pass it directly to
-`vmrInitSelection` or `vmrInitGJson`; it is not a Lua string. On network error, non-2xx
-status, or an empty body, the returned userdata holds an empty string.
+`vmrInitSelection` or `vmrInitGJson`; it is not a Lua string. `tostring(resp)` returns the
+body (`__tostring`), but `type(resp)` stays `"userdata"`. On network error, non-2xx status, or
+an empty body, the returned userdata holds an empty string.
+
+The default `User-Agent` is a desktop browser string. Override it through `headers` when a site
+needs a different client, for example `["User-Agent"] = "vmr"`.
 
 ```lua
 local resp = vmrGetResponse("https://example.com/releases.json", 60, {
     ["Accept"] = "application/json",
 })
 local json = vmrInitGJson(resp)
+local raw = tostring(resp) -- the response body
+```
+
+#### `vmrGetResponseEx(url [, timeout [, headers]]) → body, status`
+
+Status-aware variant of `vmrGetResponse`. Returns the body as a **plain Lua string** (for any
+HTTP status) and the numeric HTTP status (for example `200`, `403`, `429`). Transport or client
+errors return `""` and `0`. The body is still available for non-2xx responses, so plugins can
+inspect error payloads. The same default browser UA applies and can be overridden per request.
+
+```lua
+local body, status = vmrGetResponseEx("https://example.com/releases.json", 20, {})
+if status == 429 then
+    -- back off and retry
+end
 ```
 
 #### `vmrGetProxy() → scheme, host, port`
@@ -542,6 +561,22 @@ local parts, n = vmrSplit("linux-amd64", "-")  -- {"linux", "amd64"}, 2
 | `vmrReadDir(path)` | Return entry names, or `nil` on failure |
 | `vmrTempDir()` / `vmrCanonicalPath(path)` | Return a temporary directory or canonical path, or `""` on failure |
 | `vmrUnarchive(src, dst, single_name, single_exe)` | Extract an archive into `dst`. For a single compressed file, `single_name` overrides the output name (empty = source name); `single_exe = true` adds the executable bit. Supports zip, tar, gzip, bzip2, xz, and zstd (including compressed single files) |
+
+### 7.9 Logging
+
+#### `vmrPrint(format, ...)`
+
+Write a formatted message to **stderr** (never stdout), so it does not corrupt `vmr` output or
+the MCP stdio stream. Arguments are formatted with Lua's `string.format`; with no arguments the
+format string is written as-is. A malformed format falls back to the raw format plus the error.
+
+```lua
+vmrPrint("fetching %s (attempt %d)", url, 2)
+vmrPrint("done")
+```
+
+`_vmr_common.lua` provides `C.log(format, ...)`, a thin wrapper around `vmrPrint` that falls
+back to `string.format` + `io.stderr` on older hosts.
 
 ## 8. Constants
 
