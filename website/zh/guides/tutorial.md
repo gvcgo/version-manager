@@ -36,7 +36,8 @@ vmr search -p lua
 vmr use -p lua@5.4.6
 ```
 
-无需预装 conda；但 conda 的 `activate.d` 脚本变量不会导入。如需镜像，可设置 `VMR_PIXI_CHANNEL`：
+无需预装 conda；但 conda 的 `activate.d` 脚本变量不会导入。如需镜像，可在 `conf.toml` 设置
+`PixiChannel`，或设置 `VMR_PIXI_CHANNEL`：
 
 ```bash
 export VMR_PIXI_CHANNEL=https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
@@ -78,6 +79,6 @@ ThreadNum = 4
 CacheRetentionTime = 3600
 ```
 
-其他配置键包括 `ReverseProxy`、`SDKIntallationDir`（拼写如此）、`VersionHostUrl`、`AllowNestedSessions`、`GithubToken` 和 `DisableCache`。常用环境变量包括 `VMR_SDK_INSTALLATION_DIR`、`VMR_HOST`、`VMR_LOCAL_PROXY`、`VMR_REVERSE_PROXY`、`VMR_DOWNLOAD_THREADS`、`VMR_ALLOW_NESTED_SESSIONS`、`VMR_PIXI_CHANNEL` 和 `VMR_GITHUB_TOKEN`；也支持 `HTTP_PROXY`、`HTTPS_PROXY`、`NO_PROXY`。GitHub Token 未设置时可回退到 `GITHUB_TOKEN`。
+其他配置键包括 `ReverseProxy`、`SDKIntallationDir`（拼写如此）、`VersionHostUrl`、`PixiChannel`、`AllowNestedSessions`、`GithubToken` 和 `DisableCache`。常用环境变量包括 `VMR_SDK_INSTALLATION_DIR`、`VMR_HOST`、`VMR_LOCAL_PROXY`、`VMR_REVERSE_PROXY`、`VMR_DOWNLOAD_THREADS`、`VMR_ALLOW_NESTED_SESSIONS`、`VMR_PIXI_CHANNEL` 和 `VMR_GITHUB_TOKEN`；也支持 `HTTP_PROXY`、`HTTPS_PROXY`、`NO_PROXY`。GitHub Token 未设置时可回退到 `GITHUB_TOKEN`。
 
 遇到问题可运行 `vmr doctor`，或查阅[常见问题](/zh/guides/faq)和[命令参考](/zh/reference/commands)。

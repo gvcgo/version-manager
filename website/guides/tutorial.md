@@ -41,7 +41,8 @@ vmr search -p lua
 vmr use -p lua@5.4.6
 ```
 
-Use `VMR_PIXI_CHANNEL` to select a mirror. Package activation scripts' environment variables are not imported.
+Set `PixiChannel` in `conf.toml` or `VMR_PIXI_CHANNEL` to select a mirror. Package activation
+scripts' environment variables are not imported.
 
 ## Move to another machine
 
@@ -90,6 +91,6 @@ ProxyUri = "http://127.0.0.1:7890"
 ThreadNum = 4
 ```
 
-Other keys include `ReverseProxy`, `SDKIntallationDir` (spelling intentional), `VersionHostUrl`, `AllowNestedSessions`, `GithubToken`, `CacheRetentionTime`, and `DisableCache`. Environment variables take precedence: `VMR_SDK_INSTALLATION_DIR`, `VMR_HOST`, `VMR_LOCAL_PROXY`, `VMR_REVERSE_PROXY`, `VMR_DOWNLOAD_THREADS`, `VMR_ALLOW_NESTED_SESSIONS`, and `VMR_GITHUB_TOKEN`. The GitHub token also falls back to `GITHUB_TOKEN`; standard `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` are honored.
+Other keys include `ReverseProxy`, `SDKIntallationDir` (spelling intentional), `VersionHostUrl`, `PixiChannel`, `AllowNestedSessions`, `GithubToken`, `CacheRetentionTime`, and `DisableCache`. Environment variables take precedence: `VMR_SDK_INSTALLATION_DIR`, `VMR_HOST`, `VMR_LOCAL_PROXY`, `VMR_REVERSE_PROXY`, `VMR_DOWNLOAD_THREADS`, `VMR_ALLOW_NESTED_SESSIONS`, and `VMR_GITHUB_TOKEN`. The GitHub token also falls back to `GITHUB_TOKEN`; standard `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` are honored.
 
 See the [command reference](/reference/commands) and [FAQ](/guides/faq) for more.

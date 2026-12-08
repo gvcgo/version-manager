@@ -14,7 +14,7 @@
 
 ## 下载慢或无法连接？
 
-可设置 `HTTP_PROXY`、`HTTPS_PROXY`；只为 vmr 配置代理可使用 `VMR_LOCAL_PROXY`。conda-forge 镜像可通过 `VMR_PIXI_CHANNEL` 指定。配置位置见[使用教程](/zh/guides/tutorial)。
+可设置 `HTTP_PROXY`、`HTTPS_PROXY`；只为 vmr 配置代理可使用 `VMR_LOCAL_PROXY`。conda-forge 镜像可通过 `conf.toml` 的 `PixiChannel` 或 `VMR_PIXI_CHANNEL` 指定。配置位置见[使用教程](/zh/guides/tutorial)。
 
 ## 项目版本没有自动切换？
 

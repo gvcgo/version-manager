@@ -26,7 +26,7 @@ Anonymous GitHub API requests are limited to 60 per hour. Set `VMR_GITHUB_TOKEN`
 
 ## What if downloads are slow or fail?
 
-Set `HTTP_PROXY` or `HTTPS_PROXY`, or use `VMR_LOCAL_PROXY` for vmr's local proxy. For conda-forge packages, set `VMR_PIXI_CHANNEL` to a suitable mirror. Configuration details are in the [tutorial](/guides/tutorial).
+Set `HTTP_PROXY` or `HTTPS_PROXY`, or use `VMR_LOCAL_PROXY` for vmr's local proxy. For conda-forge packages, set `PixiChannel` in `conf.toml` or `VMR_PIXI_CHANNEL` to a suitable mirror. Configuration details are in the [tutorial](/guides/tutorial).
 
 ## How do I upgrade from vmr 0.7.x?
 
