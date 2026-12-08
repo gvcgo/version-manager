@@ -66,7 +66,7 @@ enum Cmd {
         )]
         update_all: bool,
     },
-    /// List available versions (`-p` pixi, `-n` ignore cache).
+    /// List available versions (`-p` pixi, `-n` ignore cache, `--range` slice).
     #[command(visible_alias = "s")]
     Search {
         #[arg(help = "SDK name")]
@@ -80,6 +80,12 @@ enum Cmd {
         pixi: bool,
         #[arg(short = 'n', long = "no-cache", help = "ignore cached version tables")]
         no_cache: bool,
+        #[arg(
+            long = "range",
+            value_name = "M,N",
+            help = "only show sorted versions between indexes m and n (m,n | m, | m | ,n; bounds clamp; m starts at 0)"
+        )]
+        range: Option<String>,
     },
     /// List installed versions; `-c` only shows the version in use.
     #[command(visible_alias = "l")]
@@ -262,8 +268,10 @@ fn run(cmd: Cmd, conf: vmr_core::conf::VMRConf) -> Result<(), String> {
             sdk,
             pixi,
             no_cache,
+            range,
         } => match sdk {
-            Some(sdk) => search(&sdk, pixi, no_cache),
+            Some(sdk) => search(&sdk, pixi, no_cache, range.as_deref()),
+            None if range.is_some() => Err("usage: vmr search <sdk> --range <m,n>".to_string()),
             None => {
                 help();
                 Ok(())
@@ -422,22 +430,42 @@ pub(crate) fn search_versions(
         .collect())
 }
 
-fn search(sdk: &str, pixi: bool, no_cache: bool) -> Result<(), String> {
+fn search(sdk: &str, pixi: bool, no_cache: bool, range: Option<&str>) -> Result<(), String> {
     let rows = search_versions(sdk, pixi, no_cache)?;
+    let Some(raw) = range else {
+        print_version_rows(sdk, pixi, &rows);
+        return Ok(());
+    };
+    let selected = vmr_utils::version_range::IndexRange::parse(raw)?.slice(&rows);
+    if selected.is_empty() && !rows.is_empty() {
+        println!("no versions in range `{raw}` for {sdk}.");
+        return Ok(());
+    }
+    print_version_rows(sdk, pixi, selected);
+    Ok(())
+}
+
+fn print_version_rows(sdk: &str, pixi: bool, rows: &[VersionRow]) {
     if rows.is_empty() {
         if pixi {
             println!("no versions found for {sdk} in the pixi channel.");
         } else {
             println!("no versions found for {sdk} on the current platform.");
         }
-        return Ok(());
+        return;
     }
     let table_rows: Vec<Vec<String>> = rows
-        .into_iter()
-        .map(|r| vec![r.version, r.installer, r.os, r.arch])
+        .iter()
+        .map(|r| {
+            vec![
+                r.version.clone(),
+                r.installer.clone(),
+                r.os.clone(),
+                r.arch.clone(),
+            ]
+        })
         .collect();
     table::print_table(&["VERSION", "INSTALLER", "OS", "ARCH"], &table_rows);
-    Ok(())
 }
 
 /// Installed versions of one SDK.
@@ -1276,6 +1304,25 @@ mod tests {
             sdk: None,
             current: false,
         }));
+    }
+
+    #[test]
+    fn parses_search_range_flag() {
+        match Cli::try_parse_from(["vmr", "search", "go", "--range", ",2"])
+            .unwrap()
+            .cmd
+        {
+            Some(Cmd::Search {
+                sdk: Some(sdk),
+                range: Some(range),
+                ..
+            }) => {
+                assert_eq!(sdk, "go");
+                assert_eq!(range, ",2");
+            }
+            _ => panic!("expected `search` with an sdk and range"),
+        }
+        assert!(Cli::try_parse_from(["vmr", "use", "go", "--range", "0,3"]).is_err());
     }
 
     #[test]

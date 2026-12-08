@@ -8,7 +8,7 @@ Run `vmr --help` or `vmr <command> --help` for built-in help. In the examples, `
 | `vmr init [shell]` | | Print shell integration for bash, zsh, fish, or PowerShell. |
 | `vmr template [kind] [-d DIR]` | | Print a Lua plugin template (`github`, `html`, `json`, or `pixi`), or write it to a directory. |
 | `vmr plugins [-u]` | | List plugins and supported SDKs; `-u` / `--update-all` refreshes plugins first. |
-| `vmr search [sdk] [-p] [-n]` | `s` | List available versions; `-p` / `--pixi` queries conda-forge, `-n` / `--no-cache` refreshes the list. |
+| `vmr search [sdk] [-p] [-n] [--range M,N]` | `s` | List available versions; `-p` / `--pixi` queries conda-forge, `-n` / `--no-cache` refreshes the list, `--range` slices the sorted list by zero-based indexes. |
 | `vmr local [sdk] [-c]` | `l` | List installed versions, optionally only current versions with `-c` / `--current`. |
 | `vmr use [sdk@version]` | `u`, `h` | Install and switch globally. |
 | `vmr use -s sdk@version` | | Install and switch in a session (`--session`). |

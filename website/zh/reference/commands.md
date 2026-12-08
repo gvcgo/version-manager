@@ -8,7 +8,7 @@
 | `vmr init [shell]` | | 输出 bash、zsh、fish 或 powershell 的集成脚本。 |
 | `vmr template [kind] [-d DIR]` | | 输出 `github`、`html`、`json` 或 `pixi` Lua 插件模板；指定目录时写入文件。 |
 | `vmr plugins [-u]` | | 列出插件；`-u` / `--update-all` 先更新插件。 |
-| `vmr search [sdk] [-p] [-n]` | `s` | 查询版本；`-p` / `--pixi` 查询 conda-forge，`-n` / `--no-cache` 绕过缓存。 |
+| `vmr search [sdk] [-p] [-n] [--range M,N]` | `s` | 查询版本；`-p` / `--pixi` 查询 conda-forge，`-n` / `--no-cache` 绕过缓存，`--range` 按从 0 开始的排序下标截取列表。 |
 | `vmr local [sdk] [-c]` | `l` | 列出已安装版本；`-c` / `--current` 只显示当前版本。 |
 | `vmr use [sdk@version]` | `u`、`h` | 安装并切换版本，默认全局生效。 |
 | `vmr use -s sdk@version` | | `--session`：在临时会话使用版本。 |

@@ -11,3 +11,4 @@ pub mod extract;
 pub mod find_dir;
 pub mod semver;
 pub mod symlink;
+pub mod version_range;

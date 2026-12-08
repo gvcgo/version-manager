@@ -94,7 +94,7 @@ package the existing `target\release\vmr.exe`.
 | `init [shell]` | | Print the shell integration script (`eval "$(vmr init zsh)"`) |
 | `template <kind>` | `-d/--dir` | Print a plugin template: `github` / `html` / `json` / `pixi` |
 | `plugins [-u]` | | List plugins and the SDKs they support; `-u`/`--update-all` refreshes `gvcgo/vmr_plugins` first |
-| `search <sdk>` | `s` | List versions available for the current platform; `-p`/`--pixi` uses the pixi package source (`--conda` is a compatible alias); `-n`/`--no-cache` ignores caches (plugin `<sdk>.versions.json` and pixi repodata) |
+| `search <sdk>` | `s` | List versions available for the current platform; `-p`/`--pixi` uses the pixi package source (`--conda` is a compatible alias); `-n`/`--no-cache` ignores caches (plugin `<sdk>.versions.json` and pixi repodata); `--range M,N` slices the sorted list by zero-based indexes |
 | `use <sdk>@<version>` | `u`/`h` | Install and switch (global by default) |
 | `use -s/--session ...` | | Apply to the current new session only |
 | `use -l/--lock ...` | | Write the project `.vmr.lock` and enter a new session |
