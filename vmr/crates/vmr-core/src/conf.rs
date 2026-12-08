@@ -24,6 +24,7 @@ pub struct VMRConf {
     #[serde(rename = "SDKIntallationDir")]
     pub sdk_installation_dir: String,
     pub version_host_url: String,
+    pub pixi_channel: String,
     #[serde(rename = "ThreadNum")]
     pub download_thread_num: i32,
     pub allow_nested_sessions: bool,
@@ -43,6 +44,9 @@ impl VMRConf {
         }
         if !v.version_host_url.is_empty() {
             envs::set(envs::HOST_URL, v.version_host_url.trim_end_matches('/'));
+        }
+        if !v.pixi_channel.is_empty() {
+            envs::set(envs::PIXI_CHANNEL, &v.pixi_channel);
         }
         if !v.proxy_uri.is_empty() {
             envs::set(envs::LOCAL_PROXY, &v.proxy_uri);
@@ -127,11 +131,12 @@ impl VMRConf {
 }
 
 /// Top-level conf.toml keys understood by [`VMRConf`] (PascalCase, matching serde).
-const CONF_KEYS: [&str; 9] = [
+const CONF_KEYS: [&str; 10] = [
     "ProxyUri",
     "ReverseProxy",
     "SDKIntallationDir",
     "VersionHostUrl",
+    "PixiChannel",
     "ThreadNum",
     "AllowNestedSessions",
     "GithubToken",
@@ -227,6 +232,32 @@ mod tests {
         assert!(read_conf_file(&path).is_err());
         fs::write(&path, [0xff]).unwrap();
         assert!(read_conf_file(&path).is_err());
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn pixi_channel_roundtrips_and_is_a_known_key() {
+        let path = std::env::temp_dir().join(format!(
+            "vmr-conf-pixi-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::write(
+            &path,
+            toml::to_string(&VMRConf {
+                pixi_channel: "https://mirror.example/conda-forge".to_string(),
+                ..VMRConf::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let conf = read_conf_file(&path).unwrap();
+        assert_eq!(conf.pixi_channel, "https://mirror.example/conda-forge");
+        assert!(unknown_conf_keys(&path).unwrap().is_empty());
+        assert!(toml::to_string(&conf).unwrap().contains("PixiChannel = "));
         fs::remove_file(path).unwrap();
     }
 }

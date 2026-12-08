@@ -255,7 +255,9 @@ timeout; clients should confirm write operations with the user before invoking t
 ## pixi backend
 
 - The channel defaults to `https://conda.anaconda.org/conda-forge`.
-- `VMR_PIXI_CHANNEL` overrides the channel (the legacy `VMR_CONDA_CHANNEL` is still accepted).
+- Set `PixiChannel` in `conf.toml`, or `VMR_PIXI_CHANNEL` in the environment (the legacy
+  `VMR_CONDA_CHANNEL` is still accepted). A non-empty `PixiChannel` wins because vmr writes it
+  to `VMR_PIXI_CHANNEL` at startup.
   Example mirrors:
 
   ```bash
@@ -287,6 +289,7 @@ ProxyUri = ""
 ReverseProxy = ""
 SDKIntallationDir = ""
 VersionHostUrl = ""
+PixiChannel = ""
 ThreadNum = 1
 AllowNestedSessions = false
 GithubToken = ""
@@ -304,7 +307,7 @@ Common environment variables:
 | `VMR_REVERSE_PROXY` | Reverse proxy prefix |
 | `VMR_DOWNLOAD_THREADS` | Number of download threads |
 | `VMR_ALLOW_NESTED_SESSIONS` | Allow nested sessions |
-| `VMR_PIXI_CHANNEL` | pixi package channel |
+| `VMR_PIXI_CHANNEL` | pixi package channel (written from `PixiChannel` at startup) |
 | `VMR_GITHUB_TOKEN` | GitHub API token (falls back to `GITHUB_TOKEN`) |
 | `VM_DISABLE` | Session-mode guard (set by vmr) |
 | `VMR_SESSION_PROJECT` | Project root of the `.vmr.lock` session (set by vmr; the session exits when `cd` leaves it) |

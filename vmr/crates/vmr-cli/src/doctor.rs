@@ -583,15 +583,21 @@ fn check_proxy(ctx: &Ctx) -> Finding {
 }
 
 fn check_channel(ctx: &Ctx) -> Finding {
-    let pixi = ctx.env.non_empty(envs::PIXI_CHANNEL);
+    // `doctor` reads conf.toml without the env write-back, so consider PixiChannel directly.
+    let conf_pixi = ctx.conf.pixi_channel.trim();
+    let pixi = if conf_pixi.is_empty() {
+        ctx.env.non_empty(envs::PIXI_CHANNEL)
+    } else {
+        Some(conf_pixi)
+    };
     let conda = ctx.env.non_empty(envs::CONDA_CHANNEL);
     match (pixi, conda) {
         (Some(pixi), Some(conda)) => Finding::new(
             "env.channel",
             Status::Warn,
-            "VMR_PIXI_CHANNEL hides the legacy VMR_CONDA_CHANNEL.",
+            "a non-empty PixiChannel/VMR_PIXI_CHANNEL hides the legacy VMR_CONDA_CHANNEL.",
         )
-        .detail(format!("VMR_PIXI_CHANNEL={pixi}"))
+        .detail(format!("pixi channel={pixi}"))
         .detail(format!("VMR_CONDA_CHANNEL={conda} (ignored)"))
         .fix("unset VMR_CONDA_CHANNEL"),
         (Some(pixi), None) => {
@@ -611,7 +617,7 @@ fn check_channel(ctx: &Ctx) -> Finding {
             "VMR_CONDA_CHANNEL is a legacy name.",
         )
         .detail(format!("legacy value: {conda}"))
-        .fix("export VMR_PIXI_CHANNEL=<same value>; unset VMR_CONDA_CHANNEL"),
+        .fix("set PixiChannel in conf.toml (or export VMR_PIXI_CHANNEL); unset VMR_CONDA_CHANNEL"),
         (None, None) => Finding::new(
             "env.channel",
             Status::Ok,
@@ -2889,6 +2895,20 @@ mod tests {
         assert_eq!(finding.status, Status::Warn);
         assert_eq!(finding.details.len(), 1);
         assert!(finding.details[0].contains(".vmr"));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn channel_finding_reads_pixi_channel_from_conf() {
+        let root = temp_root("pixi-channel-conf");
+        let conf = VMRConf {
+            pixi_channel: "https://mirror.example/conda-forge".to_string(),
+            ..VMRConf::default()
+        };
+        let ctx = ctx(&root, Kind::Bash, Env::default(), conf);
+        let finding = check_channel(&ctx);
+        assert_eq!(finding.status, Status::Ok);
+        assert!(finding.message.contains("https://mirror.example/conda-forge"));
         let _ = fs::remove_dir_all(root);
     }
 }
