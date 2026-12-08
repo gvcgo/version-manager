@@ -1,8 +1,8 @@
-//! utils bindings (24 vmr* general-purpose functions, mirroring Go `lua_global/utils.go`).
+//! utils bindings (25 vmr* general-purpose functions, mirroring Go `lua_global/utils.go`).
 
 use std::path::Path;
 
-use mlua::{Lua, Table, Value};
+use mlua::{Lua, Table, Value, Variadic};
 
 use crate::bindings::register_fn;
 
@@ -29,6 +29,25 @@ fn argv(table: Option<Table>) -> Vec<String> {
         }
     }
     out
+}
+
+/// Formats `vmrPrint(format, ...)` with Lua's `string.format`. A bad format
+/// falls back to the raw text so logging cannot abort `crawl()`.
+fn format_print_message(lua: &Lua, fmt: &str, args: Variadic<Value>) -> String {
+    if args.is_empty() {
+        return fmt.to_string();
+    }
+    let Ok(string_format) = lua
+        .globals()
+        .get::<Table>("string")
+        .and_then(|t| t.get::<mlua::Function>("format"))
+    else {
+        return fmt.to_string();
+    };
+    match string_format.call::<String>((fmt, args)) {
+        Ok(message) => message,
+        Err(e) => format!("{fmt} (vmrPrint format error: {e})"),
+    }
 }
 
 pub fn register(lua: &Lua) -> mlua::Result<()> {
@@ -289,6 +308,16 @@ pub fn register(lua: &Lua) -> mlua::Result<()> {
                 vmr_utils::extract::unarchive(Path::new(&src), Path::new(&dst), name, single_exe)
                     .is_ok(),
             )
+        },
+    )?;
+
+    // One debug logging entry point: formatted text to stderr, never stdout.
+    register_fn(
+        lua,
+        "vmrPrint",
+        |lua, (fmt, args): (String, Variadic<Value>)| {
+            eprintln!("{}", format_print_message(lua, &fmt, args));
+            Ok(())
         },
     )?;
     Ok(())
@@ -556,5 +585,24 @@ mod tests {
         let (os, arch) = os_arch();
         assert!(matches!(os.as_str(), "linux" | "darwin" | "windows"));
         assert!(matches!(arch.as_str(), "amd64" | "arm64" | "386"));
+    }
+
+    #[test]
+    fn vmr_print_formats_arguments() {
+        let lua = Lua::new();
+        let args = Variadic::from(vec![
+            Value::String(lua.create_string("v").unwrap()),
+            Value::Integer(2),
+        ]);
+        assert_eq!(format_print_message(&lua, "x=%s n=%d", args), "x=v n=2");
+        assert_eq!(format_print_message(&lua, "100%", Variadic::new()), "100%");
+        let bad = Variadic::from(vec![Value::String(lua.create_string("x").unwrap())]);
+        let out = format_print_message(&lua, "%d", bad);
+        assert!(out.contains("vmrPrint format error"), "{out}");
+
+        register(&lua).unwrap();
+        lua.load(r#"vmrPrint("x=%s n=%d", "v", 2)"#)
+            .exec()
+            .unwrap();
     }
 }

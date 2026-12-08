@@ -261,13 +261,31 @@ ic = vmrAddAdditionalEnvs(ic, "EXAMPLE_HOME", {}, "")
 string → string 表。
 
 返回值是保存响应体的不透明 userdata，应直接传给 `vmrInitSelection` 或 `vmrInitGJson`；它不是
-Lua 字符串。网络错误、非 2xx 状态或空响应体时，返回的 userdata 保存空字符串。
+Lua 字符串。`tostring(resp)` 会返回响应体（`__tostring`），但 `type(resp)` 仍是 `"userdata"`。
+网络错误、非 2xx 状态或空响应体时，返回的 userdata 保存空字符串。
+
+默认 `User-Agent` 是桌面浏览器字符串；站点需要其他客户端时通过 `headers` 覆盖，例如
+`["User-Agent"] = "vmr"`。
 
 ```lua
 local resp = vmrGetResponse("https://example.com/releases.json", 60, {
     ["Accept"] = "application/json",
 })
 local json = vmrInitGJson(resp)
+local raw = tostring(resp) -- 响应体
+```
+
+#### `vmrGetResponseEx(url [, timeout [, headers]]) → body, status`
+
+`vmrGetResponse` 的状态码版本。返回**普通 Lua 字符串** body（任何 HTTP 状态都会返回）和
+数字状态码（例如 `200`、`403`、`429`）。网络或客户端错误返回 `""` 和 `0`。非 2xx 时仍可
+读取响应体，便于插件判断错误内容。默认浏览器 UA 同样适用，也可按请求覆盖。
+
+```lua
+local body, status = vmrGetResponseEx("https://example.com/releases.json", 20, {})
+if status == 429 then
+    -- 退避后重试
+end
 ```
 
 #### `vmrGetProxy() → scheme, host, port`
@@ -523,6 +541,22 @@ local parts, n = vmrSplit("linux-amd64", "-")  -- {"linux", "amd64"}, 2
 | `vmrReadDir(path)` | 返回目录条目名称，失败返回 `nil` |
 | `vmrTempDir()` / `vmrCanonicalPath(path)` | 返回临时目录或规范路径，失败返回 `""` |
 | `vmrUnarchive(src, dst, single_name, single_exe)` | 解压到 `dst`。单个压缩文件可用 `single_name` 指定输出名（空 = 源文件名）；`single_exe = true` 会加可执行权限。支持 zip、tar、gzip、bzip2、xz、zstd（包括单文件压缩） |
+
+### 7.9 日志
+
+#### `vmrPrint(format, ...)`
+
+把格式化后的文本写到 **stderr**（不写 stdout），不会污染 `vmr` 的输出或 MCP stdio 流。
+参数使用 Lua 的 `string.format`；没有参数时原样输出 format。格式错误时回退为原始 format
+加错误信息，不会让 `crawl()` 中断。
+
+```lua
+vmrPrint("fetching %s (attempt %d)", url, 2)
+vmrPrint("done")
+```
+
+`_vmr_common.lua` 提供 `C.log(format, ...)`，它是 `vmrPrint` 的薄封装；旧 host 会回退到
+`string.format` + `io.stderr`。
 
 ## 8. 常量
 

@@ -3,7 +3,7 @@
 //! - `bindings`: mlua(lua54) runtime initialization and registration of every `vmr*` function plus installer constants
 //!   (fixes the gap where the vmrInstaller* constants were not registered on the Go side).
 //! - `req/html/json/utils_bind/version/github_bind/installer_conf/conda_bridge`:
-//!   50 vmr* global function bindings (same name, same semantics).
+//!   52 vmr* global function bindings (same name, same semantics).
 //! - `plugin`: plugin lifecycle — load/crawl/platform filtering/version cache/ic/custom install callbacks.
 //! - `plugins_update`: auto-update when the plugin directory is missing (gvcgo/vmr_plugins).
 //! - `types`: the Item/VersionList/InstallerConfig disk contracts.

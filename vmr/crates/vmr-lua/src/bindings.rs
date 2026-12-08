@@ -68,7 +68,9 @@ mod tests {
         // After registration, 50+ globals exist; a few key ones must be present.
         for name in [
             "vmrGetOsArch",
+            "vmrPrint",
             "vmrGetResponse",
+            "vmrGetResponseEx",
             "vmrNewVersionList",
             "vmrInstallerUnarchiver",
         ] {
