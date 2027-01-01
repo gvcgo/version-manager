@@ -20,6 +20,10 @@ Nested sessions are disabled by default. Exit the current session or use `vmr ne
 
 Run `vmr search go -n` to ignore the cached list. Version lookup uses live plugin sources; availability varies by platform.
 
+## How do I use the interactive TUI?
+
+Run `vmr tui` (alias `vmr ui`) in an interactive terminal. It provides the same install, switch, session, lock, and uninstall actions as the CLI; press `?` inside for key bindings and `q` to quit. See the [TUI guide](/reference/tui).
+
 ## What if GitHub rate-limits requests?
 
 Anonymous GitHub API requests are limited to 60 per hour. Set `VMR_GITHUB_TOKEN` or configure `GithubToken` in `conf.toml`; `GITHUB_TOKEN` is also used as a fallback.

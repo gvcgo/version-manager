@@ -29,6 +29,20 @@ vmr use -l node@20.11.0
 
 只想临时试用版本时，使用 `vmr use -s python@3.12.2`，完成后退出子 shell。会话内如需再次开启会话，先用 `vmr nested` 允许嵌套。
 
+## 使用 TUI
+
+```bash
+vmr tui
+```
+
+交互式 TUI 用键盘覆盖同样的流程：
+
+- 选择插件后按 `Enter` 浏览可用版本；`Enter` 或 `i` 全局安装所选版本，`s` 开启临时会话，`L` 写入项目 `.vmr.lock` 锁定版本。
+- 选择本地 SDK 后按 `Enter` 查看已安装版本；`Enter` 或 `u` 全局启用，`d` 卸载（按 `y` 确认）。
+- `/` 过滤当前列表，`?` 显示完整键位，`q` 退出。
+
+布局、视图和完整键位表见 [TUI 文档](/zh/reference/tui)。
+
 ## 使用 conda-forge
 
 ```bash

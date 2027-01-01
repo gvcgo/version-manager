@@ -121,4 +121,12 @@ vmr use go@1.22.0       # install and switch
 vmr local go            # installed versions; <current> is active
 ```
 
+## Try the TUI
+
+```sh
+vmr tui
+```
+
+The TUI lets you browse plugins, available versions, and installed SDKs from the keyboard. Press `?` inside for key bindings and `q` to quit; see the [TUI guide](/reference/tui) for the full reference.
+
 Version availability depends on the plugin and platform. Use `vmr search go -n` to refresh a cached list. Continue with [core concepts](/starts/concepts) or the [tutorial](/guides/tutorial).

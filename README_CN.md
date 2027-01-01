@@ -16,6 +16,7 @@
 - **一条命令迁移新机器**：导出已装版本清单，在新机器上批量装回。
 - **能装任意 conda-forge 包**：内置 pixi 的安装能力，不需要预装 conda/miniconda。
 - **下载走多线程**：支持校验和、反向代理、本地代理与 `HTTP(S)_PROXY`。
+- **交互式 TUI**：lazygit 风格终端界面，浏览插件、可用版本和已装 SDK，用键盘完成安装、切换、临时会话、项目锁定和卸载（`vmr tui`，见 [TUI 文档](https://gvcgo.github.io/version-manager/zh/reference/tui)）。
 
 支持 Linux / macOS / Windows，x86_64 与 aarch64 均有预编译包。
 
@@ -159,7 +160,7 @@ vmr version
 
 ## 文档
 
-请参阅[文档站](https://gvcgo.github.io/version-manager/zh/)，了解[快速上手](https://gvcgo.github.io/version-manager/zh/starts/quickstart)、[使用教程](https://gvcgo.github.io/version-manager/zh/guides/tutorial)、[命令参考](https://gvcgo.github.io/version-manager/zh/reference/commands)和[插件 API](https://gvcgo.github.io/version-manager/zh/plugins/)。
+请参阅[文档站](https://gvcgo.github.io/version-manager/zh/)，了解[快速上手](https://gvcgo.github.io/version-manager/zh/starts/quickstart)、[使用教程](https://gvcgo.github.io/version-manager/zh/guides/tutorial)、[命令参考](https://gvcgo.github.io/version-manager/zh/reference/commands)、[TUI 文档](https://gvcgo.github.io/version-manager/zh/reference/tui)和[插件 API](https://gvcgo.github.io/version-manager/zh/plugins/)。
 
 ## 反馈
 

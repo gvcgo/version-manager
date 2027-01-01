@@ -4,7 +4,7 @@
 
 # vmr (Rust)
 
-A cross-platform SDK version manager rewritten in Rust, with a CLI and an optional lazygit-style
+A cross-platform SDK version manager rewritten in Rust, with a CLI and an interactive lazygit-style
 TUI (`vmr tui`). Commands and the on-disk layout mirror `../version-manager/vmr-go`; version
 discovery is still performed by Lua plugins.
 
@@ -19,6 +19,9 @@ therefore no longer required on the host.
   `<versions>/<sdk>_versions/<sdk>` symlink.
 - Lua plugins discover versions (HTML scraping, GitHub Release API, pixi/conda-forge sources).
 - Multiple versions coexist; `vmr local` reads directly from disk.
+- Interactive lazygit-style TUI (`vmr tui` / `vmr ui`): area sidebar (`Plugins`, `Local SDKs`),
+  available/installed version tables, filtering, progress panel, and
+  install/use/session/lock/uninstall actions. Requires an interactive terminal of at least 60×14.
 - Project-level version pinning: `vmr use -l` writes `.vmr.lock`, and `vmr cdhook` is invoked by
   the shell's cd hook; the hook records the resolved lock directory in `VMR_LOCKFILE_DIR` and
   skips the lookup until the shell leaves it.
@@ -93,7 +96,7 @@ package the existing `target\release\vmr.exe`.
 | `version` | `v` | Show the version |
 | `init [shell]` | | Print the shell integration script (`eval "$(vmr init zsh)"`) |
 | `template <kind>` | `-d/--dir` | Print a plugin template: `github` / `html` / `json` / `pixi` |
-| `tui` | `ui` | Interactive lazygit-style TUI: sidebar areas (`Plugins`, `Local SDKs`) with available/installed version lists; vim keys (`j/k`, `gg/G`, `/` filter, `h/l`, `?` help, `q` quit) and `i`/`u`/`s`/`L`/`d` version actions |
+| `tui` | `ui` | Interactive lazygit-style TUI: sidebar areas (`Plugins`, `Local SDKs`) with available/installed version lists; vim keys and install/use/session/lock/uninstall actions. Layout, views, and full key bindings: [TUI docs](https://gvcgo.github.io/version-manager/reference/tui) |
 | `plugins [-u]` | | List plugins and the SDKs they support; `-u`/`--update-all` refreshes `gvcgo/vmr_plugins` first |
 | `search <sdk>` | `s` | List versions available for the current platform; `-p`/`--pixi` uses the pixi package source (`--conda` is a compatible alias); `-n`/`--no-cache` ignores caches (plugin `<sdk>.versions.json` and pixi repodata); `-r`/`--range M,N` slices the sorted list by zero-based indexes |
 | `use <sdk>@<version>` | `u`/`h` | Install and switch (global by default) |
@@ -196,6 +199,22 @@ vmr doctor
 vmr doctor --shell zsh --quiet
 vmr doctor --json --strict
 ```
+
+## TUI
+
+`vmr tui` (alias `vmr ui`) launches the lazygit-style interface implemented in `crates/vmr-tui`.
+It requires stdin/stdout TTYs and a terminal of at least 60×14, and reuses the CLI data and action
+layer (`plugin_rows`, `search_versions`, `installed_versions_all`, `build_install_request`,
+`uninstall_spec`).
+
+- Navigation: `j/k` or arrows, `gg/G`, `Ctrl-d/u` and `Ctrl-f/b` page scrolling, `h/l` back/focus,
+  `Tab` switches sidebar/content, `/` filters, `?` opens help, `Esc` goes back, `q`/`Ctrl-c` quits.
+- Actions: `Enter` opens a list or installs/activates the selection; `i` installs an available
+  version globally; `u` activates an installed version globally; `s` applies it in a new session;
+  `L` writes `.vmr.lock` and starts a session; `d` uninstalls (confirm with `y`); `c` clears cache;
+  `R` refreshes plugins or reloads versions.
+- Layout, views, filtering, and the complete key table:
+  [TUI docs](https://gvcgo.github.io/version-manager/reference/tui).
 
 ## MCP
 

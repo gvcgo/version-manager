@@ -4,7 +4,7 @@
 
 A plugin supplies version and installation information for an SDK. Run `vmr plugins` to see available SDKs and `vmr search go` to discover versions for your platform. A specification such as `go@1.22.0` names both the SDK and version. See [plugins](/plugins/) for more.
 
-Installed versions coexist under vmr's installation directory. A global `vmr use go@1.22.0` installs the version if needed and switches the active link; it does not replace system directories. `vmr local` lists installed versions.
+Installed versions coexist under vmr's installation directory. A global `vmr use go@1.22.0` installs the version if needed and switches the active link; it does not replace system directories. `vmr local` lists installed versions. The interactive TUI (`vmr tui`) exposes the same plugins and versions in a terminal interface; see the [TUI guide](/reference/tui).
 
 ## Global, session, and project scope
 

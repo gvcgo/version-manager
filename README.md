@@ -16,6 +16,7 @@ Documentation: [English](https://gvcgo.github.io/version-manager/) · [简体中
 - **Migrate to a new machine in one command**: export the list of installed versions and install them all in bulk on the new machine.
 - **Install any conda-forge package**: pixi's installation capability is built in — no preinstalled conda/miniconda required.
 - **Multi-threaded downloads**: checksum verification, reverse proxy, local proxy and `HTTP(S)_PROXY` support.
+- **Interactive TUI**: browse plugins, available versions, and installed SDKs in a lazygit-style terminal interface; install, switch, start sessions, write project locks, and uninstall from the keyboard (`vmr tui`; see the [TUI docs](https://gvcgo.github.io/version-manager/reference/tui)).
 
 Linux / macOS / Windows are supported, with prebuilt packages for both x86_64 and aarch64.
 
@@ -159,7 +160,7 @@ vmr version
 
 ## Documentation
 
-See the [documentation](https://gvcgo.github.io/version-manager/) for the [quick start](https://gvcgo.github.io/version-manager/starts/quickstart), [usage guide](https://gvcgo.github.io/version-manager/guides/tutorial), [command reference](https://gvcgo.github.io/version-manager/reference/commands), and [plugin API](https://gvcgo.github.io/version-manager/plugins/).
+See the [documentation](https://gvcgo.github.io/version-manager/) for the [quick start](https://gvcgo.github.io/version-manager/starts/quickstart), [usage guide](https://gvcgo.github.io/version-manager/guides/tutorial), [command reference](https://gvcgo.github.io/version-manager/reference/commands), [TUI guide](https://gvcgo.github.io/version-manager/reference/tui), and [plugin API](https://gvcgo.github.io/version-manager/plugins/).
 
 ## Feedback
 
