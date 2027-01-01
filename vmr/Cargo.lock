@@ -4850,18 +4850,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "vmr-app"
+version = "0.8.7"
+dependencies = [
+ "vmr-core",
+ "vmr-installer",
+ "vmr-lua",
+ "vmr-pixi",
+ "vmr-utils",
+]
+
+[[package]]
 name = "vmr-cli"
 version = "0.8.7"
 dependencies = [
  "chrono",
  "clap",
  "clap_complete",
- "crossterm",
  "libc",
- "ratatui",
  "regex",
  "serde_json",
  "toml",
+ "vmr-app",
  "vmr-core",
  "vmr-env",
  "vmr-installer",
@@ -4870,6 +4880,7 @@ dependencies = [
  "vmr-pixi",
  "vmr-pty",
  "vmr-shell",
+ "vmr-tui",
  "vmr-utils",
 ]
 
@@ -4972,6 +4983,18 @@ dependencies = [
  "vmr-core",
  "windows-sys 0.59.0",
  "winreg",
+]
+
+[[package]]
+name = "vmr-tui"
+version = "0.8.7"
+dependencies = [
+ "crossterm",
+ "ratatui",
+ "vmr-app",
+ "vmr-core",
+ "vmr-installer",
+ "vmr-pty",
 ]
 
 [[package]]

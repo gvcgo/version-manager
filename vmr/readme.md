@@ -381,6 +381,8 @@ crates/
 ├── vmr-shell         # bash/zsh/fish environment files and cd hook
 ├── vmr-pty           # Session-mode child shell
 ├── vmr-utils         # Version sorting, extraction, copying, directory lookup
+├── vmr-app           # Shared plugin/version/install operations for CLI, TUI and MCP
+├── vmr-tui           # Interactive lazygit-style TUI
 └── vmr-cli           # clap CLI
 ```
 

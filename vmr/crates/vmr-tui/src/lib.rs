@@ -47,8 +47,8 @@ struct PluginInfo {
     homepage: String,
 }
 
-impl From<crate::PluginRow> for PluginInfo {
-    fn from(row: crate::PluginRow) -> Self {
+impl From<vmr_app::PluginRow> for PluginInfo {
+    fn from(row: vmr_app::PluginRow) -> Self {
         Self {
             plugin_name: row.plugin_name,
             sdk_name: row.sdk_name,
@@ -97,7 +97,7 @@ enum Mode {
 
 struct AvailableDetail {
     plugin: PluginInfo,
-    versions: Vec<crate::VersionRow>,
+    versions: Vec<vmr_app::VersionRow>,
     installed: HashSet<String>,
     current: Option<String>,
     error: Option<String>,
@@ -153,7 +153,7 @@ enum EffectOutcome {
     Plugins(Result<Vec<PluginInfo>, String>),
     Versions {
         plugin: PluginInfo,
-        result: Result<Vec<crate::VersionRow>, String>,
+        result: Result<Vec<vmr_app::VersionRow>, String>,
     },
     RunSession,
 }
@@ -202,7 +202,7 @@ struct ContentData {
 
 struct App {
     plugins: Vec<PluginInfo>,
-    local: Vec<crate::SdkVersions>,
+    local: Vec<vmr_app::SdkVersions>,
     area: Area,
     focus: Focus,
     detail: Detail,
@@ -227,7 +227,7 @@ struct App {
 impl App {
     fn new(
         plugins: Vec<PluginInfo>,
-        local: Vec<crate::SdkVersions>,
+        local: Vec<vmr_app::SdkVersions>,
         progress_rx: Receiver<ProgressEvent>,
     ) -> Self {
         let area = if plugins.is_empty() && !local.is_empty() {
@@ -453,7 +453,7 @@ impl App {
         indices.get(self.selected_index()).copied()
     }
 
-    fn selected_local(&self) -> Option<&crate::SdkVersions> {
+    fn selected_local(&self) -> Option<&vmr_app::SdkVersions> {
         self.selected_local_index().and_then(|i| self.local.get(i))
     }
 
@@ -594,7 +594,7 @@ impl App {
     fn show_versions(
         &mut self,
         plugin: PluginInfo,
-        result: Result<Vec<crate::VersionRow>, String>,
+        result: Result<Vec<vmr_app::VersionRow>, String>,
     ) {
         let info = finder::find_all(&plugin.sdk_name, &plugin.plugin_name);
         let (versions, error, status) = match result {
@@ -648,7 +648,7 @@ impl App {
             return None;
         };
         let version = self.selected_installed_version()?;
-        let pixi = crate::find_plugin_for(&detail.sdk).is_none()
+        let pixi = vmr_app::find_plugin_for(&detail.sdk).is_none()
             || pixi_env::is_pixi_prefix(&common::install_dir(&detail.sdk, &detail.label, &version));
         Some(Effect::Install {
             spec: format!("{}@{}", detail.sdk, version),
@@ -682,7 +682,7 @@ impl App {
     }
 
     fn refresh_local(&mut self) {
-        self.local = crate::installed_versions_all();
+        self.local = vmr_app::installed_versions_all();
         self.clamp_selection();
         self.set_info("local SDKs refreshed");
     }
@@ -692,7 +692,7 @@ impl App {
             Detail::Installed(detail) => detail.sdk.clone(),
             _ => return,
         };
-        let info = crate::sdk_versions(&sdk);
+        let info = vmr_app::sdk_versions(&sdk);
         let mut close = false;
         if let Detail::Installed(detail) = &mut self.detail {
             detail.label = info.label;
@@ -706,7 +706,7 @@ impl App {
             self.detail = Detail::None;
             self.reset_content();
         }
-        self.local = crate::installed_versions_all();
+        self.local = vmr_app::installed_versions_all();
         self.clamp_selection();
         self.set_info(format!("refreshed installed versions for {sdk}"));
     }
@@ -715,7 +715,7 @@ impl App {
         if matches!(effect, Effect::ClearCache { .. }) {
             return;
         }
-        self.local = crate::installed_versions_all();
+        self.local = vmr_app::installed_versions_all();
         let mut close_installed = false;
         match &mut self.detail {
             Detail::Available(detail) => {
@@ -724,7 +724,7 @@ impl App {
                 detail.current = info.current;
             }
             Detail::Installed(detail) => {
-                let info = crate::sdk_versions(&detail.sdk);
+                let info = vmr_app::sdk_versions(&detail.sdk);
                 detail.label = info.label;
                 detail.versions = info.versions;
                 detail.current = info.current;
@@ -1510,7 +1510,7 @@ fn clear_cache(plugin: &str, version: Option<&str>) {
 }
 
 fn install_effect(spec: &str, pixi: bool, mode: Mode) -> EffectOutcome {
-    let req = match crate::build_install_request(
+    let req = match vmr_app::build_install_request(
         spec,
         matches!(mode, Mode::Session),
         matches!(mode, Mode::Lock),
@@ -1530,7 +1530,7 @@ fn install_effect(spec: &str, pixi: bool, mode: Mode) -> EffectOutcome {
 fn run_effect(effect: &Effect) -> EffectOutcome {
     match effect {
         Effect::Install { spec, pixi, mode } => install_effect(spec, *pixi, *mode),
-        Effect::Uninstall { spec } => EffectOutcome::Message(crate::uninstall_spec(spec)),
+        Effect::Uninstall { spec } => EffectOutcome::Message(vmr_app::uninstall_spec(spec)),
         Effect::ClearCache { plugin, version } => {
             clear_cache(plugin, version.as_deref());
             let label = match version {
@@ -1540,12 +1540,12 @@ fn run_effect(effect: &Effect) -> EffectOutcome {
             EffectOutcome::Message(Ok(format!("cleared cached files for {label}")))
         }
         Effect::RefreshPlugins => {
-            let result = crate::plugin_rows(true)
+            let result = vmr_app::plugin_rows(true)
                 .map(|rows| rows.into_iter().map(PluginInfo::from).collect::<Vec<_>>());
             EffectOutcome::Plugins(result)
         }
         Effect::LoadVersions { plugin, no_cache } => {
-            let result = crate::search_versions(&plugin.sdk_name, false, *no_cache);
+            let result = vmr_app::search_versions(&plugin.sdk_name, false, *no_cache);
             EffectOutcome::Versions {
                 plugin: plugin.clone(),
                 result,
@@ -1639,14 +1639,14 @@ pub fn run() -> Result<(), String> {
     }
 
     // Load the initial lists before taking over the screen.
-    let (plugins, plugins_error) = match crate::plugin_rows(false) {
+    let (plugins, plugins_error) = match vmr_app::plugin_rows(false) {
         Ok(rows) => (
             rows.into_iter().map(PluginInfo::from).collect::<Vec<_>>(),
             None,
         ),
         Err(error) => (Vec::new(), Some(error)),
     };
-    let local = crate::installed_versions_all();
+    let local = vmr_app::installed_versions_all();
     let (progress_tx, progress_rx) = mpsc::channel();
     let progress_guard = vmr_core::progress::install_sink(progress_tx);
     let mut app = App::new(plugins, local, progress_rx);
@@ -1675,10 +1675,10 @@ pub fn run() -> Result<(), String> {
         }
         if event::poll(Duration::from_millis(80)).map_err(|e| e.to_string())? {
             let event = event::read().map_err(|e| e.to_string())?;
-            if let Event::Key(key) = event {
-                if let Some(effect) = app.handle_key(key) {
-                    app.start_effect(effect);
-                }
+            if let Event::Key(key) = event
+                && let Some(effect) = app.handle_key(key)
+            {
+                app.start_effect(effect);
             }
         }
     }
@@ -1700,7 +1700,7 @@ pub fn run() -> Result<(), String> {
 mod tests {
     use super::*;
 
-    fn test_app(plugins: Vec<PluginInfo>, local: Vec<crate::SdkVersions>) -> App {
+    fn test_app(plugins: Vec<PluginInfo>, local: Vec<vmr_app::SdkVersions>) -> App {
         let (_tx, progress_rx) = mpsc::channel();
         App::new(plugins, local, progress_rx)
     }
@@ -1825,7 +1825,7 @@ mod tests {
     fn uninstall_requires_confirmation() {
         let mut app = test_app(
             Vec::new(),
-            vec![crate::SdkVersions {
+            vec![vmr_app::SdkVersions {
                 sdk: "go".to_string(),
                 label: "go".to_string(),
                 versions: vec!["1.22.0".to_string()],

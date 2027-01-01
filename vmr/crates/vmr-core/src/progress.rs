@@ -155,13 +155,13 @@ impl Progress {
         match &self.inner {
             Inner::Indicatif(pb) => pb.set_message(label),
             Inner::Bridge(state) => {
-                if let Ok(state) = state.lock() {
-                    if !state.finished {
-                        emit(ProgressEvent::Message {
-                            id: state.id,
-                            label,
-                        });
-                    }
+                if let Ok(state) = state.lock()
+                    && !state.finished
+                {
+                    emit(ProgressEvent::Message {
+                        id: state.id,
+                        label,
+                    });
                 }
             }
         }
@@ -240,11 +240,11 @@ impl Progress {
 }
 
 fn finish_bridge(state: &Mutex<BridgeState>) {
-    if let Ok(mut state) = state.lock() {
-        if !state.finished {
-            state.finished = true;
-            emit(ProgressEvent::Finish { id: state.id });
-        }
+    if let Ok(mut state) = state.lock()
+        && !state.finished
+    {
+        state.finished = true;
+        emit(ProgressEvent::Finish { id: state.id });
     }
 }
 

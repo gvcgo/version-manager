@@ -1,0 +1,14 @@
+[package]
+name = "vmr-tui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Interactive lazygit-style TUI for vmr"
+
+[dependencies]
+vmr-app = { path = "../vmr-app" }
+vmr-core = { path = "../vmr-core" }
+vmr-installer = { path = "../vmr-installer" }
+vmr-pty = { path = "../vmr-pty" }
+ratatui = "0.29"
+crossterm = "0.28"
