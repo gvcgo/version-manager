@@ -7,7 +7,7 @@ Run `vmr --help` or `vmr <command> --help` for built-in help. In the examples, `
 | `vmr version` | `v` | Show version information. |
 | `vmr init [shell]` | | Print shell integration for bash, zsh, fish, or PowerShell. |
 | `vmr template [kind] [-d DIR]` | | Print a Lua plugin template (`github`, `html`, `json`, or `pixi`), or write it to a directory. |
-| `vmr tui` | `ui` | Interactive lazygit-style TUI: sidebar areas (`Plugins`, `Local SDKs`) and available/installed version lists; vim navigation (`j/k`, `gg/G`, `/`, `h/l`, `?`), `i` install, `u` use, `s`/`L` session/lock, `d` uninstall, `q` quit. |
+| `vmr tui` | `ui` | Interactive lazygit-style TUI for browsing plugins and managing SDK versions. See [TUI](/reference/tui) for layout, views, and key bindings. |
 | `vmr plugins [-u]` | | List plugins and supported SDKs; `-u` / `--update-all` refreshes plugins first. |
 | `vmr search [sdk] [-p] [-n] [-r M,N]` | `s` | List available versions; `-p` / `--pixi` queries conda-forge, `-n` / `--no-cache` refreshes the list, `-r` / `--range` slices the sorted list by zero-based indexes. |
 | `vmr local [sdk] [-c]` | `l` | List installed versions, optionally only current versions with `-c` / `--current`. |

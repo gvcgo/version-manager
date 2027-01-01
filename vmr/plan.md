@@ -1,7 +1,7 @@
 # vmr Rust 重写计划（plan.md）
 
 > 依据：`vmr-go/description.md`（模块功能说明书）+ 用户重写要求。
-> 目标：用 Rust 将 vmr-go 重写为 `vmr-rust`，仅 CLI（无 TUI）。
+> 目标：用 Rust 将 vmr-go 重写为 `vmr-rust`，包含 CLI 与 lazygit 风格 TUI。
 > 状态：已实现。
 >
 > **更新（pixi 后端）**：已放弃 Go 版本的 Miniconda/conda 安装路径。原本的
@@ -12,6 +12,9 @@
 > **插件迁移**：vcollector 的 82 个 SDK 已迁为独立 `gvcgo/vmr_plugins` 仓库中的 Lua 插件，实时抓取上游并缓存；
 > vmr 不再消费也不生成预生成的 `.version.json`。插件设计见
 > `docs/plugin-system.md`。
+>
+> **更新（TUI）**：后续已实现 lazygit 风格交互式 TUI（`vmr tui` / `vmr ui`）；下文“只实现命令行，无 TUI”“不实现 TUI”等早期约定已失效。
+> 用法、布局与完整键位见 [TUI 文档](https://gvcgo.github.io/version-manager/reference/tui)。
 
 ---
 
@@ -25,7 +28,7 @@
 6. 独立环境变量处理模块；
 7. 各种 shell 的 hook，支持自动切换 SDK 版本；
 8. 独立请求模块、下载模块（多线程下载、代理设置）；
-9. 只实现命令行，无 TUI。
+9. 实现命令行（后续追加交互式 TUI，见顶部更新说明）。
 
 ---
 
@@ -38,7 +41,7 @@
 | conda 安装 | `CondaInstaller` 执行 `conda create --prefix`；前置检查强制装 Miniconda；版本查询执行 `conda search` 命令 | 全部移除；改自研 conda 源客户端（见 §5） |
 | 插件机制 | 插件目录 `~/.vmr/plugins/*.lua`，全局变量 `sdk_name/plugin_name/plugin_version/homepage/ic` + `crawl()/postInstall()/install()`；50 个 `vmr*` 全局函数；插件目录缺失自动从 `gvcgo/vmr_plugins` 下载 | **完整保留**（现有插件必须原样可跑）：Lua 运行时 + 50 个同名同语义绑定 |
 | 插件常量缺口 | 插件引用的 `vmrInstallerUnarchiver` / `vmrInstallerExecutable` 等全局常量 Go 侧**未注册**（nil → 默认落 unarchiver） | Rust 侧**显式注册**这些常量（`vmrInstallerUnarchiver`/`vmrInstallerExecutable`/`vmrInstallerConda`/`vmrInstallerCoursier`…） |
-| TUI | `internal/tui/`（table/cmds/cliui 三层） | 不实现；`show/search/local/installed-*` 改为文本表格输出 |
+| TUI | `internal/tui/`（table/cmds/cliui 三层） | 已实现独立 lazygit 风格 TUI（`vmr-tui`）；不移植 Go 的三层结构；`show/search/local/installed-*` 同时保留文本表格输出 |
 | 磁盘契约 | `<versions>/<sdk>_versions/<sdk>-<version>` 目录 + `<versions>/<sdk>` 符号链接（win junction）表达已装/当前版本，无清单文件 | 必须保留（与旧安装兼容） |
 | 配置 | `~/.vmr/conf.toml`（PascalCase 键，因 struct tag 异常 `json,toml:`）；env 是运行时权威 | 保留文件位置与键名（待实测确认）；配置统一由 core 层读写，env 回写机制保留 |
 
@@ -203,7 +206,7 @@ clap 实现，保留原命令名/别名（脚本兼容）：
 | `template <kind>` | `-d/--dir` | 输出插件模板（`github`/`html`/`json`/`pixi`） |
 | `version` | `v` | `gitTag(gitHash[:7])` |
 
-**不实现**：`tui` 及其任何残留（`cliui` 的输出逻辑并入文本表格）。
+**TUI**：已实现 lazygit 风格交互式 TUI（`vmr-tui`，`vmr tui` / `vmr ui`），早期“不实现 `tui` 及其任何残留”的约定已取消；`cliui` 的输出逻辑并入文本表格。用法、布局与完整键位见 [TUI 文档](https://gvcgo.github.io/version-manager/reference/tui)。
 
 ---
 

@@ -23,6 +23,8 @@ features:
     details: Pin versions in .vmr.lock and let your shell switch as you move between projects.
   - title: Take your setup with you
     details: Export installed versions and restore them on another machine, or migrate from another manager.
+  - title: Interactive terminal UI
+    details: Browse plugins, available versions, and installed SDKs in a lazygit-style TUI, or install, switch, pin, and uninstall with the keyboard.
 ---
 
-vmr runs on Linux, macOS, and Windows. Discover its [core concepts](/starts/concepts), follow the [tutorial](/guides/tutorial), or browse [plugins](/plugins/).
+vmr runs on Linux, macOS, and Windows. Explore the [TUI guide](/reference/tui), discover its [core concepts](/starts/concepts), follow the [tutorial](/guides/tutorial), or browse [plugins](/plugins/).

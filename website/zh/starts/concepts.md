@@ -2,7 +2,7 @@
 
 ## 插件与版本
 
-插件负责发现和安装 SDK 的可用版本。`vmr plugins` 列出插件，`vmr search go` 查询当前平台可安装的 Go 版本。安装多个版本后，`vmr use go@1.22.0` 选择全局使用的版本；`vmr local go` 查看已安装版本。插件开发见[插件文档](/zh/plugins/)。
+插件负责发现和安装 SDK 的可用版本。`vmr plugins` 列出插件，`vmr search go` 查询当前平台可安装的 Go 版本。安装多个版本后，`vmr use go@1.22.0` 选择全局使用的版本；`vmr local go` 查看已安装版本。交互式 TUI（`vmr tui`）以终端界面呈现同样的插件和版本；见 [TUI 文档](/zh/reference/tui)。插件开发见[插件文档](/zh/plugins/)。
 
 ## 全局、项目与会话
 

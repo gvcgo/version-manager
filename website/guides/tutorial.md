@@ -34,6 +34,20 @@ exit
 
 The session ends at `exit`, restoring the prior environment. If you need a session inside another session, toggle the setting first with `vmr nested`.
 
+## Use the TUI
+
+```sh
+vmr tui
+```
+
+The interactive TUI covers the same workflows from the keyboard:
+
+- Select a plugin and press `Enter` to browse available versions; `Enter` or `i` installs the selected version globally, `s` starts a session, and `L` pins it in the project's `.vmr.lock`.
+- Select a local SDK and press `Enter` to list installed versions; `Enter` or `u` activates a version globally, and `d` uninstalls it after `y` confirmation.
+- `/` filters the current list, `?` shows all key bindings, and `q` quits.
+
+See the [TUI guide](/reference/tui) for the layout, views, and full key table.
+
 ## Install from conda-forge
 
 ```sh

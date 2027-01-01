@@ -34,6 +34,7 @@ export default defineConfig({
             text: 'Reference',
             items: [
               { text: 'Commands', link: '/reference/commands' },
+              { text: 'TUI', link: '/reference/tui' },
               { text: 'Plugins', link: '/plugins/' },
             ],
           },
@@ -69,6 +70,7 @@ export default defineConfig({
             text: '参考',
             items: [
               { text: '命令', link: '/zh/reference/commands' },
+              { text: 'TUI', link: '/zh/reference/tui' },
               { text: '插件', link: '/zh/plugins/' },
             ],
           },

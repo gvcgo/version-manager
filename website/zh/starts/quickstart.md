@@ -115,4 +115,14 @@ vmr use go@1.22.0
 vmr local go
 ```
 
-`<current>` 标记当前版本。版本列表首次查询需要联网；`vmr search go -n` 可绕过缓存重新查询。继续阅读[核心概念](/zh/starts/concepts)和[使用教程](/zh/guides/tutorial)。
+`vmr local go` 的 `<current>` 标记当前版本。版本列表首次查询需要联网；`vmr search go -n` 可绕过缓存重新查询。
+
+## 试用 TUI
+
+```bash
+vmr tui
+```
+
+TUI 可用键盘浏览插件、可用版本和已安装 SDK。界面内按 `?` 查看键位、按 `q` 退出；布局与完整键位见 [TUI 文档](/zh/reference/tui)。
+
+继续阅读[核心概念](/zh/starts/concepts)和[使用教程](/zh/guides/tutorial)。
