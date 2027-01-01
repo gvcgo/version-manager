@@ -66,7 +66,7 @@ enum Cmd {
         )]
         update_all: bool,
     },
-    /// List available versions (`-p` pixi, `-n` ignore cache, `--range` slice).
+    /// List available versions (`-p` pixi, `-n` ignore cache, `-r`/`--range` slice).
     #[command(visible_alias = "s")]
     Search {
         #[arg(help = "SDK name")]
@@ -81,6 +81,7 @@ enum Cmd {
         #[arg(short = 'n', long = "no-cache", help = "ignore cached version tables")]
         no_cache: bool,
         #[arg(
+            short = 'r',
             long = "range",
             value_name = "M,N",
             help = "only show sorted versions between indexes m and n (m,n | m, | m | ,n; bounds clamp; m starts at 0)"
@@ -271,7 +272,9 @@ fn run(cmd: Cmd, conf: vmr_core::conf::VMRConf) -> Result<(), String> {
             range,
         } => match sdk {
             Some(sdk) => search(&sdk, pixi, no_cache, range.as_deref()),
-            None if range.is_some() => Err("usage: vmr search <sdk> --range <m,n>".to_string()),
+            None if range.is_some() => {
+                Err("usage: vmr search <sdk> -r/--range <m,n>".to_string())
+            }
             None => {
                 help();
                 Ok(())
@@ -1308,19 +1311,21 @@ mod tests {
 
     #[test]
     fn parses_search_range_flag() {
-        match Cli::try_parse_from(["vmr", "search", "go", "--range", ",2"])
-            .unwrap()
-            .cmd
-        {
-            Some(Cmd::Search {
-                sdk: Some(sdk),
-                range: Some(range),
-                ..
-            }) => {
-                assert_eq!(sdk, "go");
-                assert_eq!(range, ",2");
+        for flag in ["--range", "-r"] {
+            match Cli::try_parse_from(["vmr", "search", "go", flag, ",2"])
+                .unwrap()
+                .cmd
+            {
+                Some(Cmd::Search {
+                    sdk: Some(sdk),
+                    range: Some(range),
+                    ..
+                }) => {
+                    assert_eq!(sdk, "go");
+                    assert_eq!(range, ",2");
+                }
+                _ => panic!("expected `search` with an sdk and range"),
             }
-            _ => panic!("expected `search` with an sdk and range"),
         }
         assert!(Cli::try_parse_from(["vmr", "use", "go", "--range", "0,3"]).is_err());
     }
