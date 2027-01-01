@@ -1,10 +1,11 @@
-//! vmr CLI (clap; commands/aliases mirror the Go `cmd/vmr` table; no TUI).
+//! vmr CLI (clap; commands/aliases mirror the Go `cmd/vmr` table; `vmr tui` adds a lazygit-style TUI).
 
 mod doctor;
 mod legacy;
 mod mcp;
 mod migrate;
 mod table;
+mod tui;
 
 use std::path::{Path, PathBuf};
 
@@ -57,6 +58,9 @@ enum Cmd {
     /// Query the session mode (`VM_DISABLE`).
     #[command(name = "session", visible_alias = "se")]
     IsSessionMode,
+    /// Interactive terminal UI (lazygit-style layout).
+    #[command(visible_alias = "ui")]
+    Tui,
     /// List available plugins and the SDKs they support (plain-text table).
     Plugins {
         #[arg(
@@ -264,6 +268,7 @@ fn run(cmd: Cmd, conf: vmr_core::conf::VMRConf) -> Result<(), String> {
             }
             Ok(())
         }
+        Cmd::Tui => tui::run(),
         Cmd::Plugins { update_all } => list_plugins(update_all),
         Cmd::Search {
             sdk,
@@ -272,9 +277,7 @@ fn run(cmd: Cmd, conf: vmr_core::conf::VMRConf) -> Result<(), String> {
             range,
         } => match sdk {
             Some(sdk) => search(&sdk, pixi, no_cache, range.as_deref()),
-            None if range.is_some() => {
-                Err("usage: vmr search <sdk> -r/--range <m,n>".to_string())
-            }
+            None if range.is_some() => Err("usage: vmr search <sdk> -r/--range <m,n>".to_string()),
             None => {
                 help();
                 Ok(())
@@ -472,6 +475,7 @@ fn print_version_rows(sdk: &str, pixi: bool, rows: &[VersionRow]) {
 }
 
 /// Installed versions of one SDK.
+#[derive(Clone)]
 pub(crate) struct SdkVersions {
     /// SDK name as used in the version directory.
     pub sdk: String,

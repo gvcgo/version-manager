@@ -9,3 +9,4 @@ description = "vmr path conventions, config and network policy (leaf crate)"
 serde.workspace = true
 toml.workspace = true
 dirs.workspace = true
+indicatif = "0.18"

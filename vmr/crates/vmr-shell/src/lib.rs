@@ -1103,7 +1103,7 @@ mod tests {
             assert!(s.contains("_vmr_refresh() {"), "{s}");
             assert!(s.contains("vmr() {"), "{s}");
             assert!(s.contains("command vmr \"$@\""), "{s}");
-            assert!(s.contains("use|u|h|uninstall|uni|r"), "{s}");
+            assert!(s.contains("use|u|h|uninstall|uni|r|tui|ui"), "{s}");
             assert!(s.contains("VMR_SDK_INSTALLATION_DIR"), "{s}");
             assert!(s.contains("env_keys.txt"), "{s}");
             // The install directory is added by _vmr_refresh, not twice by the cd hook.
@@ -1126,7 +1126,10 @@ mod tests {
             assert!(fish.contains("function _vmr_refresh"), "{fish}");
             assert!(fish.contains("function vmr"), "{fish}");
             assert!(fish.contains("command vmr $argv"), "{fish}");
-            assert!(fish.contains("case use u h uninstall uni r"), "{fish}");
+            assert!(
+                fish.contains("case use u h uninstall uni r tui ui"),
+                "{fish}"
+            );
         }
 
         let ps = Shell::new(Kind::PowerShell).init_script();

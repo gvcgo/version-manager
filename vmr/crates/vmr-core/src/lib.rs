@@ -8,6 +8,7 @@ pub mod conf;
 pub mod names;
 pub mod paths;
 pub mod policy;
+pub mod progress;
 
 pub use conf::VMRConf;
 pub use names::*;

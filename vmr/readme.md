@@ -4,9 +4,9 @@
 
 # vmr (Rust)
 
-A cross-platform SDK version manager rewritten in Rust, CLI only (no TUI). Commands and the
-on-disk layout mirror `../version-manager/vmr-go`; version discovery is still performed by Lua
-plugins.
+A cross-platform SDK version manager rewritten in Rust, with a CLI and an optional lazygit-style
+TUI (`vmr tui`). Commands and the on-disk layout mirror `../version-manager/vmr-go`; version
+discovery is still performed by Lua plugins.
 
 The package installation backend has moved from **Miniconda/conda** in the Go version to
 **pixi's Rust components**: dependency solving uses `rattler_solve` and prefix installation uses
@@ -93,6 +93,7 @@ package the existing `target\release\vmr.exe`.
 | `version` | `v` | Show the version |
 | `init [shell]` | | Print the shell integration script (`eval "$(vmr init zsh)"`) |
 | `template <kind>` | `-d/--dir` | Print a plugin template: `github` / `html` / `json` / `pixi` |
+| `tui` | `ui` | Interactive lazygit-style TUI: sidebar areas (`Plugins`, `Local SDKs`) with available/installed version lists; vim keys (`j/k`, `gg/G`, `/` filter, `h/l`, `?` help, `q` quit) and `i`/`u`/`s`/`L`/`d` version actions |
 | `plugins [-u]` | | List plugins and the SDKs they support; `-u`/`--update-all` refreshes `gvcgo/vmr_plugins` first |
 | `search <sdk>` | `s` | List versions available for the current platform; `-p`/`--pixi` uses the pixi package source (`--conda` is a compatible alias); `-n`/`--no-cache` ignores caches (plugin `<sdk>.versions.json` and pixi repodata); `-r`/`--range M,N` slices the sorted list by zero-based indexes |
 | `use <sdk>@<version>` | `u`/`h` | Install and switch (global by default) |

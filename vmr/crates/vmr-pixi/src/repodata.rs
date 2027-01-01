@@ -8,24 +8,25 @@
 //! Repodata records live in two tables, `packages` (.tar.bz2) and `packages.conda` (.conda),
 //! keyed by package filename.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
-use indicatif::{ProgressBar, ProgressStyle};
-use rattler::install::{IndicatifReporter, Installer};
+use rattler::install::{IndicatifReporter, Installer, Reporter, Transaction};
 use rattler_cache::package_cache::PackageCache;
 use rattler_conda_types::{
-    MatchSpec, PackageRecord, ParseStrictness, RepoDataRecord, Subdir,
+    MatchSpec, PackageRecord, ParseStrictness, PrefixRecord, RepoDataRecord, Subdir,
     package::DistArchiveIdentifier,
 };
 use rattler_solve::{SolverImpl, SolverTask};
 
 use vmr_core::conf::get_cache_retention_time;
 use vmr_core::paths;
+use vmr_core::progress::Progress;
 
 use crate::platform::current_subdir;
 
@@ -119,12 +120,7 @@ fn cached_repodata_json(subdir: &str, use_cache: bool) -> Result<Vec<u8>, String
 /// The download itself already has a byte progress bar; this spinner covers the (sometimes
 /// several-second) decompression/parsing phase, which otherwise looks like VMR is hung.
 fn parse_repodata<T: DeserializeOwned>(raw: &[u8], label: &str) -> Result<T, String> {
-    let pb = ProgressBar::new_spinner();
-    pb.set_style(
-        ProgressStyle::with_template("{spinner:.green} {msg}").expect("valid progress template"),
-    );
-    pb.set_message(format!("searching pixi repodata: {label}"));
-    pb.enable_steady_tick(std::time::Duration::from_millis(100));
+    let pb = Progress::spinner(format!("searching pixi repodata: {label}"));
     let result = serde_json::from_slice(raw).map_err(|e| format!("bad repodata for {label}: {e}"));
     pb.finish_and_clear();
     result
@@ -286,9 +282,10 @@ pub fn resolve_packages(name: &str, version: &str) -> Result<Vec<RepoDataRecord>
     task.specs = vec![spec];
     task.virtual_packages = virtual_packages;
 
-    let solved = rattler_solve::resolvo::Solver
-        .solve(task)
-        .map_err(|e| format!("pixi solver failed: {e}"))?;
+    let progress = Progress::spinner(format!("solving pixi package {name}=={version}"));
+    let solved = rattler_solve::resolvo::Solver.solve(task);
+    progress.finish_and_clear();
+    let solved = solved.map_err(|e| format!("pixi solver failed: {e}"))?;
     Ok(solved.records)
 }
 
@@ -327,15 +324,188 @@ pub fn install_packages(records: &[RepoDataRecord], prefix: &Path) -> Result<(),
         .with_target_platform(target)
         .with_package_cache(package_cache)
         .with_download_client(download_client)
-        .with_execute_link_scripts(false)
-        // Same progress reporting mechanism pixi uses for prefix installs. It reports
-        // download, extraction, validation and linking progress on stderr.
-        .with_reporter(IndicatifReporter::builder().finish());
+        .with_execute_link_scripts(false);
+    // Outside the TUI, use pixi's stderr progress bars. Inside the TUI, bridge validation,
+    // download and linking progress into the TUI progress panel instead.
+    let installer = if vmr_core::progress::sink_active() {
+        installer.with_reporter(BridgeReporter::default())
+    } else {
+        installer.with_reporter(IndicatifReporter::builder().finish())
+    };
 
     runtime
         .block_on(installer.install(prefix, records.to_vec()))
         .map(|_| ())
         .map_err(|e| format!("pixi install failed: {e}"))
+}
+
+#[derive(Default)]
+struct BridgeReporter {
+    state: Mutex<BridgeState>,
+}
+
+#[derive(Default)]
+struct BridgeState {
+    validation: Option<Progress>,
+    validation_total: u64,
+    validation_done: u64,
+    download: Option<Progress>,
+    downloads: HashMap<usize, (u64, u64)>,
+    links: Option<Progress>,
+}
+
+impl BridgeReporter {
+    fn state(&self) -> std::sync::MutexGuard<'_, BridgeState> {
+        self.state.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl Reporter for BridgeReporter {
+    fn on_transaction_start(&self, transaction: &Transaction<PrefixRecord, RepoDataRecord>) {
+        let mut state = self.state();
+        let packages = transaction.packages_to_install();
+        if packages > 0 {
+            state.validation_total = packages as u64;
+            state.validation = Some(Progress::bar(
+                Some(packages as u64),
+                "validating pixi packages",
+            ));
+        }
+        state.download = Some(Progress::bar(None, "downloading pixi packages"));
+        let operations = transaction.operations.len();
+        if operations > 0 {
+            state.links = Some(Progress::bar(
+                Some(operations as u64),
+                "installing pixi packages",
+            ));
+        }
+    }
+
+    fn on_transaction_operation_start(&self, _operation: usize) {}
+
+    fn on_populate_cache_start(&self, operation: usize, _record: &RepoDataRecord) -> usize {
+        operation
+    }
+
+    fn on_validate_start(&self, cache_entry: usize) -> usize {
+        cache_entry
+    }
+
+    fn on_validate_complete(&self, _validate_idx: usize) {
+        let mut state = self.state();
+        state.validation_done += 1;
+        if let Some(progress) = &state.validation {
+            progress.inc(1);
+        }
+        if state.validation_total > 0 && state.validation_done >= state.validation_total {
+            if let Some(progress) = state.validation.take() {
+                progress.finish_and_clear();
+            }
+        }
+    }
+
+    fn on_download_start(&self, cache_entry: usize) -> usize {
+        cache_entry
+    }
+
+    fn on_download_progress(&self, download_idx: usize, progress: u64, total: Option<u64>) {
+        let mut state = self.state();
+        let total = total.unwrap_or(progress);
+        state.downloads.insert(download_idx, (progress, total));
+        let known_total = state
+            .downloads
+            .values()
+            .all(|(_, total)| *total > 0)
+            .then(|| {
+                state
+                    .downloads
+                    .values()
+                    .map(|(_, total)| *total)
+                    .sum::<u64>()
+            });
+        let pos = state.downloads.values().map(|(pos, _)| *pos).sum::<u64>();
+        if let Some(bar) = &state.download {
+            if let Some(total) = known_total {
+                bar.set_length(total);
+            }
+            bar.set_position(pos);
+        }
+    }
+
+    fn on_download_completed(&self, download_idx: usize) {
+        let mut state = self.state();
+        if let Some((pos, total)) = state.downloads.get_mut(&download_idx) {
+            *pos = (*total).max(*pos);
+        }
+        let known_total = state
+            .downloads
+            .values()
+            .all(|(_, total)| *total > 0)
+            .then(|| {
+                state
+                    .downloads
+                    .values()
+                    .map(|(_, total)| *total)
+                    .sum::<u64>()
+            });
+        let pos = state.downloads.values().map(|(pos, _)| *pos).sum::<u64>();
+        if let Some(bar) = &state.download {
+            if let Some(total) = known_total {
+                bar.set_length(total);
+            }
+            bar.set_position(pos);
+        }
+    }
+
+    fn on_populate_cache_complete(&self, _cache_entry: usize) {}
+
+    fn on_unlink_start(&self, operation: usize, _record: &PrefixRecord) -> usize {
+        operation
+    }
+
+    fn on_unlink_complete(&self, _index: usize) {
+        if let Some(bar) = &self.state().links {
+            bar.inc(1);
+        }
+    }
+
+    fn on_link_start(&self, operation: usize, _record: &RepoDataRecord) -> usize {
+        operation
+    }
+
+    fn on_link_complete(&self, _index: usize) {
+        if let Some(bar) = &self.state().links {
+            bar.inc(1);
+        }
+    }
+
+    fn on_transaction_operation_complete(&self, _operation: usize) {}
+
+    fn on_transaction_complete(&self) {
+        let mut state = self.state();
+        for bar in [
+            state.validation.take(),
+            state.download.take(),
+            state.links.take(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            bar.finish_and_clear();
+        }
+    }
+
+    fn on_post_link_start(&self, _package_name: &str, _script_path: &str) -> usize {
+        0
+    }
+
+    fn on_post_link_complete(&self, _index: usize, _success: bool) {}
+
+    fn on_pre_unlink_start(&self, _package_name: &str, _script_path: &str) -> usize {
+        0
+    }
+
+    fn on_pre_unlink_complete(&self, _index: usize, _success: bool) {}
 }
 
 use std::str::FromStr;
