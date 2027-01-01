@@ -13,7 +13,7 @@ use std::io::{BufRead, Write};
 
 use serde_json::{Map, Value, json};
 
-use crate::{InstallSummary, PluginRow, SdkVersions, VersionRow};
+use vmr_app::{InstallSummary, PluginRow, SdkVersions, VersionRow};
 
 const MODERN_VERSION: &str = "2026-07-28";
 const LEGACY_VERSIONS: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -376,7 +376,7 @@ fn call_tool(params: &Value) -> Result<Value, RpcError> {
     }
     match name {
         "vmr_list_plugins" => Ok(tool_result(
-            crate::plugin_rows(false).map(installed_plugins_json),
+            vmr_app::plugin_rows(false).map(installed_plugins_json),
         )),
         "vmr_search_versions" => {
             let sdk = str_arg(&args, "sdk")?;
@@ -393,7 +393,7 @@ fn call_tool(params: &Value) -> Result<Value, RpcError> {
             };
             let no_cache = opt_bool_arg(&args, "no_cache")?.unwrap_or(false);
             Ok(tool_result(
-                crate::search_versions(&sdk, pixi, no_cache)
+                vmr_app::search_versions(&sdk, pixi, no_cache)
                     .map(|rows| versions_json(&sdk, &backend, rows)),
             ))
         }
@@ -403,8 +403,8 @@ fn call_tool(params: &Value) -> Result<Value, RpcError> {
                 vmr_core::names::check_name("sdk name", sdk).map_err(RpcError::invalid_params)?;
             }
             let entries = match sdk {
-                Some(sdk) => vec![crate::sdk_versions(&sdk)],
-                None => crate::installed_versions_all(),
+                Some(sdk) => vec![vmr_app::sdk_versions(&sdk)],
+                None => vmr_app::installed_versions_all(),
             };
             Ok(tool_result(Ok(installed_json(entries))))
         }
@@ -423,7 +423,7 @@ fn call_tool(params: &Value) -> Result<Value, RpcError> {
             };
             let spec = format!("{sdk}@{version}");
             Ok(tool_result(
-                crate::install_spec(&spec, pixi).map(install_json),
+                vmr_app::install_spec(&spec, pixi).map(install_json),
             ))
         }
         "vmr_uninstall" => {
@@ -431,7 +431,7 @@ fn call_tool(params: &Value) -> Result<Value, RpcError> {
             let version = str_arg(&args, "version")?;
             let spec = format!("{sdk}@{version}");
             Ok(tool_result(
-                crate::uninstall_spec(&spec).map(|message| json!({"message": message})),
+                vmr_app::uninstall_spec(&spec).map(|message| json!({"message": message})),
             ))
         }
         "vmr_freeze" => {
@@ -541,9 +541,9 @@ fn install_json(summary: InstallSummary) -> Value {
 }
 
 fn env_json(sdk: &str) -> Result<Value, String> {
-    let Some(mut plugin) = crate::find_plugin_for(sdk) else {
+    let Some(mut plugin) = vmr_app::find_plugin_for(sdk) else {
         // Pixi-only installs have no plugin env metadata; the symlink itself is the PATH entry.
-        let entry = crate::sdk_versions(sdk);
+        let entry = vmr_app::sdk_versions(sdk);
         let sym = vmr_installer::common::symbol_link_path(&entry.sdk);
         if !sym.exists() {
             return Err(format!("{} is not installed", entry.sdk));
@@ -568,7 +568,7 @@ fn env_json(sdk: &str) -> Result<Value, String> {
     }
     Ok(json!({
         "sdk": plugin.sdk_name,
-        "current": crate::sdk_versions(sdk).current,
+        "current": vmr_app::sdk_versions(sdk).current,
         "pathDirs": bundle.path_dirs,
         "envVars": Value::Object(vars)
     }))

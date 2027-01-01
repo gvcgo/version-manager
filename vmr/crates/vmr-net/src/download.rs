@@ -14,9 +14,10 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use indicatif::{ProgressBar, ProgressStyle};
 use reqwest::blocking::Client;
 use sha2::Digest;
+
+use vmr_core::progress::Progress;
 
 use crate::fetcher::{Fetcher, resolve_chain};
 
@@ -64,8 +65,8 @@ fn digest_impl<D: Digest>(reader: &mut dyn Read, mut d: D) -> io::Result<String>
 /// extension + thread count.
 const MIN_MULTIPART_SIZE: u64 = 1024 * 1024;
 
-/// Creates the shared download progress bar. Progress is written to stderr.
-fn download_progress(total: Option<u64>, url: &str) -> ProgressBar {
+/// Creates the shared download progress bar (stderr in CLI mode, the TUI sink in TUI mode).
+fn download_progress(total: Option<u64>, url: &str) -> Progress {
     let name = url
         .split(['?', '#'])
         .next()
@@ -74,16 +75,7 @@ fn download_progress(total: Option<u64>, url: &str) -> ProgressBar {
         .next()
         .filter(|s| !s.is_empty())
         .unwrap_or("download");
-    let pb = ProgressBar::new(total.unwrap_or(0));
-    let style = ProgressStyle::with_template(
-        "{spinner:.green} {msg} [{bar:40.cyan/blue}] {bytes}/{total_bytes} ({bytes_per_sec}, {eta})",
-    )
-    .expect("valid progress template")
-    .progress_chars("=>-");
-    pb.set_style(style);
-    pb.set_message(format!("downloading {name}"));
-    pb.enable_steady_tick(Duration::from_millis(100));
-    pb
+    Progress::bar(total, format!("downloading {name}"))
 }
 
 struct PartResult {
@@ -244,7 +236,7 @@ fn single_download(
     url: &str,
     dest: &Path,
     timeout: Option<Duration>,
-    pb: &ProgressBar,
+    pb: &Progress,
 ) -> io::Result<()> {
     let mut req = client.get(url);
     if let Some(t) = timeout {
@@ -288,7 +280,7 @@ fn multipart_download(
     length: u64,
     threads: usize,
     timeout: Option<Duration>,
-    pb: &ProgressBar,
+    pb: &Progress,
 ) -> io::Result<()> {
     let part_dir = part_dir_for(dest);
     fs::create_dir_all(&part_dir)?;
@@ -325,7 +317,7 @@ fn do_multipart(
     length: u64,
     threads: usize,
     timeout: Option<Duration>,
-    pb: &ProgressBar,
+    pb: &Progress,
 ) -> io::Result<()> {
     let n = threads.min(length as usize).max(1);
     let part_len = length / n as u64;

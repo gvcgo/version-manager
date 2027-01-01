@@ -11,8 +11,8 @@
 
 use std::time::Duration;
 
-use indicatif::{ProgressBar, ProgressStyle};
 use mlua::{Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
+use vmr_core::progress::Progress;
 
 use crate::bindings::register_fn;
 
@@ -67,12 +67,7 @@ fn http_get(
     headers: &[(String, String)],
     read_error_body: bool,
 ) -> HttpResponse {
-    let pb = ProgressBar::new_spinner();
-    pb.set_style(
-        ProgressStyle::with_template("{spinner:.green} {msg}").expect("valid progress template"),
-    );
-    pb.set_message(format!("fetching {url}"));
-    pb.enable_steady_tick(Duration::from_millis(100));
+    let pb = Progress::spinner(format!("fetching {url}"));
 
     let result = (|| -> Result<HttpResponse, String> {
         let mut builder = reqwest::blocking::Client::builder().user_agent(DEFAULT_USER_AGENT);

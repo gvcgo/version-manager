@@ -19,6 +19,8 @@ vmr-env = { path = "../vmr-env" }
 vmr-shell = { path = "../vmr-shell" }
 vmr-pty = { path = "../vmr-pty" }
 vmr-installer = { path = "../vmr-installer" }
+vmr-app = { path = "../vmr-app" }
+vmr-tui = { path = "../vmr-tui" }
 clap = { version = "4", features = ["derive"] }
 clap_complete = "4"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }

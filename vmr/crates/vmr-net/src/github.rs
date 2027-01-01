@@ -9,9 +9,6 @@
 //! - The API domain `https://api.github.com` is contacted directly, not via the reverse
 //!   proxy.
 
-use std::time::Duration;
-
-use indicatif::{ProgressBar, ProgressStyle};
 use reqwest::blocking::Client;
 use reqwest::header::{ACCEPT, AUTHORIZATION};
 use serde::de::DeserializeOwned;
@@ -19,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use vmr_core::conf::get_github_token;
 use vmr_core::envs;
+use vmr_core::progress::Progress;
 
 const API_BASE: &str = "https://api.github.com";
 const PER_PAGE: usize = 100;
@@ -109,13 +107,7 @@ impl Gh {
     }
 
     fn get_json<T: DeserializeOwned>(&self, url: &str) -> Result<T, String> {
-        let pb = ProgressBar::new_spinner();
-        pb.set_style(
-            ProgressStyle::with_template("{spinner:.green} {msg}")
-                .expect("valid progress template"),
-        );
-        pb.set_message("fetching GitHub API");
-        pb.enable_steady_tick(Duration::from_millis(100));
+        let pb = Progress::spinner("fetching GitHub API");
 
         let result = (|| -> Result<T, String> {
             let mut req = self

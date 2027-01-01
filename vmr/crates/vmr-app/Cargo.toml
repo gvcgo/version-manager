@@ -1,0 +1,13 @@
+[package]
+name = "vmr-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Shared vmr application operations used by the CLI and TUI"
+
+[dependencies]
+vmr-core = { path = "../vmr-core" }
+vmr-utils = { path = "../vmr-utils" }
+vmr-lua = { path = "../vmr-lua" }
+vmr-pixi = { path = "../vmr-pixi" }
+vmr-installer = { path = "../vmr-installer" }
